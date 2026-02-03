@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль - Интернет-магазин книг{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">
+        <i class="bi bi-person"></i> Мой профиль
+    </h1>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-info-circle"></i> Личная информация</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Имя:</strong></td>
+                            <td>{{ current_user.first_name }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Фамилия:</strong></td>
+                            <td>{{ current_user.last_name }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Email:</strong></td>
+                            <td>{{ current_user.email }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Телефон:</strong></td>
+                            <td>{{ current_user.phone }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Дата регистрации:</strong></td>
+                            <td>{{ current_user.created_at.strftime('%d.%m.%Y') }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h4><i class="bi bi-box"></i> Статистика заказов</h4>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <strong>Всего заказов:</strong> {{ current_user.orders.count() }}<br>
+                        <strong>Отзывов оставлено:</strong> {{ current_user.reviews.count() }}
+                    </p>
+                    <a href="{{ url_for('orders.index') }}" class="btn btn-primary">
+                        <i class="bi bi-box"></i> Посмотреть заказы
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

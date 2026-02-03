@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация - Интернет-магазин книг{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-person-plus"></i> Регистрация
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('auth.register') }}">
+                        <div class="mb-3">
+                            <label for="first_name" class="form-label">Имя *</label>
+                            <input type="text" class="form-control" id="first_name" 
+                                   name="first_name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="last_name" class="form-label">Фамилия *</label>
+                            <input type="text" class="form-control" id="last_name" 
+                                   name="last_name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" 
+                                   name="email" required>
+                            <small class="form-text text-muted">
+                                Будет использоваться для входа в систему
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Номер телефона *</label>
+                            <input type="tel" class="form-control" id="phone" 
+                                   name="phone" placeholder="+7 (999) 123-45-67" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Пароль *</label>
+                            <input type="password" class="form-control" id="password" 
+                                   name="password" required minlength="6">
+                            <small class="form-text text-muted">
+                                Минимум 6 символов
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password_confirm" class="form-label">Повторите пароль *</label>
+                            <input type="password" class="form-control" id="password_confirm" 
+                                   name="password_confirm" required minlength="6">
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Зарегистрироваться
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <hr>
+                    
+                    <p class="text-center mb-0">
+                        Уже есть аккаунт? 
+                        <a href="{{ url_for('auth.login') }}">Войти</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Заказ #{{ order.id }} - Интернет-магазин книг{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('orders.index') }}">Заказы</a></li>
+            <li class="breadcrumb-item active">Заказ #{{ order.id }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-box"></i> Заказ #{{ order.id }}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Дата заказа:</strong><br>
+                            {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Статус:</strong><br>
+                            {% if order.status == 'pending' %}
+                                <span class="badge bg-warning fs-6">{{ order.status_display }}</span>
+                            {% elif order.status == 'confirmed' %}
+                                <span class="badge bg-info fs-6">{{ order.status_display }}</span>
+                            {% elif order.status == 'shipped' %}
+                                <span class="badge bg-primary fs-6">{{ order.status_display }}</span>
+                            {% elif order.status == 'delivered' %}
+                                <span class="badge bg-success fs-6">{{ order.status_display }}</span>
+                            {% else %}
+                                <span class="badge bg-danger fs-6">{{ order.status_display }}</span>
+                            {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h5 class="mb-3">Информация о доставке</h5>
+                    <p>
+                        <strong>Способ доставки:</strong>
+                        {% if order.delivery_type == 'pickup' %}
+                            Самовывоз из магазина
+                        {% else %}
+                            Доставка курьером
+                        {% endif %}
+                    </p>
+                    
+                    {% if order.delivery_address %}
+                    <p>
+                        <strong>Адрес доставки:</strong><br>
+                        {{ order.delivery_address }}
+                    </p>
+                    {% endif %}
+
+                    <hr>
+
+                    <h5 class="mb-3">Товары в заказе</h5>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Книга</th>
+                                    <th>Автор</th>
+                                    <th class="text-center">Кол-во</th>
+                                    <th class="text-end">Цена</th>
+                                    <th class="text-end">Сумма</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('catalog.book_detail', book_id=item.book.id) }}">
+                                            {{ item.book.title }}
+                                        </a>
+                                    </td>
+                                    <td>{{ item.book.author }}</td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-end">{{ "%.2f"|format(item.price) }} ₽</td>
+                                    <td class="text-end"><strong>{{ "%.2f"|format(item.subtotal) }} ₽</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Итого</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Товары:</span>
+                        <strong>{{ "%.2f"|format(order.total_amount) }} ₽</strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <h5>Общая сумма:</h5>
+                        <h5 class="text-primary">{{ "%.2f"|format(order.total_amount) }} ₽</h5>
+                    </div>
+                </div>
+                {% if order.status in ['pending', 'confirmed'] %}
+                <div class="card-footer bg-transparent border-top-0 pb-3"></div>
+                    <form method="POST" action="{{ url_for('orders.cancel_order', order_id=order.id) }}"
+                            onsubmit="return confirm('Вы уверены, что хотите отменить заказ?')">
+                        <button type="submit" class="btn btn-outline-danger w-100" >
+                            <i class="bi bi-x-circle"></i> Отменить заказ
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

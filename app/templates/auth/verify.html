@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Подтверждение регистрации - Интернет-магазин книг{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-shield-check"></i> Подтверждение регистрации
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-center mb-4">
+                        Введите код подтверждения, который был отправлен вам                       
+                    </p>
+                    
+                    <form method="POST" action="{{ url_for('auth.verify') }}">
+                        <div class="mb-3">
+                            <label for="code" class="form-label">Код подтверждения</label>
+                            <input type="text" class="form-control form-control-lg text-center" 
+                                   id="code" name="code" required 
+                                   placeholder="0000" maxlength="4" pattern="[0-9]{4}">
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-lg"></i> Подтвердить
+                            </button>
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Вернуться к регистрации
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

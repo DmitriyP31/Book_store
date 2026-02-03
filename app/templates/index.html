@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Интернет-магазин книг{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    
+    <div class="jumbotron bg-light p-5 rounded-3 mb-4">
+        <h1 class="display-4">Добро пожаловать в наш книжный магазин!</h1>
+        <p class="lead">Огромный выбор книг на любой вкус. Быстрая доставка по всей России.</p>
+        <hr class="my-4">
+        <p>Найдите свою следующую любимую книгу в нашем каталоге</p>
+        <a class="btn btn-primary btn-lg" href="{{ url_for('catalog.index') }}" role="button">
+            <i class="bi bi-book"></i> Перейти в каталог
+        </a>
+    </div>
+
+    
+    <section class="mb-5">
+        <h2 class="mb-4">
+            <i class="bi bi-star-fill text-warning"></i> ТОП-3 книги недели
+        </h2>
+        <div class="row">
+            {% for book in featured_books %}
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <img src="{{ url_for('static', filename='images/' + book.cover_image) }}" 
+                         class="card-img-top book-cover" 
+                         alt="{{ book.title }}"onerror="this.src='{{ url_for('static', filename='images/default_book.jpg') }}'">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ book.title }}</h5>
+                        <p class="card-text text-muted">{{ book.author }}</p>
+                        <div class="mb-2">
+                            <span class="rating">
+                                {% for i in range(5) %}
+                                    {% if i < book.average_rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <small>({{ book.rating_count }})</small>
+                            </span>
+                        </div>
+                        <p class="h4 text-primary">{{ "%.2f"|format(book.price) }} ₽</p>
+                        <a href="{{ url_for('catalog.book_detail', book_id=book.id) }}" 
+                           class="btn btn-outline-primary">
+                            Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    
+    <section class="mb-5">
+        <h2 class="mb-4">
+            <i class="bi bi-collection"></i> Жанры
+        </h2>
+        <div class="row">
+            {% for genre in genres %}
+            <div class="col-md-3 col-sm-6 mb-3">
+                <a href="{{ url_for('catalog.genre', genre_id=genre.id) }}" 
+                   class="btn btn-outline-secondary w-100 p-3">
+                    {{ genre.name }}
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+   
+    <section class="mb-5">
+        <div class="row text-center">
+            <div class="col-md-4 mb-3">
+                <div class="p-4">
+                    <i class="bi bi-truck display-4 text-primary mb-3"></i>
+                    <h4>Быстрая доставка</h4>
+                    <p>Доставим ваш заказ в течение 1-3 дней</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="p-4">
+                    <i class="bi bi-shield-check display-4 text-success mb-3"></i>
+                    <h4>Гарантия качества</h4>
+                    <p>Только оригинальные издания</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="p-4">
+                    <i class="bi bi-credit-card display-4 text-info mb-3"></i>
+                    <h4>Удобная оплата</h4>
+                    <p>Наличными или картой</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

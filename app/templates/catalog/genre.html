@@ -1,0 +1,10 @@
+{% extends "catalog/index.html" %}
+
+{% block title %}{{ genre.name }} - Интернет-магазин книг{% endblock %}
+
+{% block content %}
+<div class="container">
+<h5 class="mt-4">Жанр: {{ genre.name }}</h5>
+</div>
+{{ super() }}
+{% endblock %}

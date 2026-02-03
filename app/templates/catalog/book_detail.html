@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} - Интернет-магазин книг{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('catalog.index') }}">Каталог</a></li>
+            <li class="breadcrumb-item active">{{ book.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-4">
+            <img src="{{ url_for('static', filename='images/' + book.cover_image) }}" 
+                 class="img-fluid rounded shadow" 
+                 alt="{{ book.title }}"
+                 onerror="this.src='{{ url_for('static', filename='images/default_book.jpg') }}'">
+        </div>
+
+        <div class="col-md-8">
+            <h1>{{ book.title }}</h1>
+            <h4 class="text-muted">{{ book.author }}</h4>
+            
+            <div class="mb-3">
+                <span class="rating h5">
+                    {% for i in range(5) %}
+                        {% if i < book.average_rating %}
+                            <i class="bi bi-star-fill"></i>
+                        {% else %}
+                            <i class="bi bi-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <small>({{ book.rating_count }} отзывов)</small>
+                </span>
+            </div>
+
+            <div class="mb-3">
+                {% if book.year %}
+                    <p><strong>Год издания:</strong> {{ book.year }}</p>
+                {% endif %}
+                <p><strong>Жанры:</strong> 
+                    {% for genre in book.genres %}
+                        <a href="{{ url_for('catalog.genre', genre_id=genre.id) }}" 
+                           class="badge bg-secondary text-decoration-none">
+                            {{ genre.name }}
+                        </a>
+                    {% endfor %}
+                </p>
+            </div>
+
+            <h2 class="text-primary">{{ "%.2f"|format(book.price) }} ₽</h2>
+
+            {% if book.in_stock %}
+                <p class="text-success">
+                    <i class="bi bi-check-circle"></i> В наличии ({{ book.stock_quantity }} шт.)
+                </p>
+                
+                {% if current_user.is_authenticated %}
+                    <form method="POST" action="{{ url_for('cart.add_to_cart', book_id=book.id) }}" class="mb-3">
+                        <div class="input-group mb-3" style="max-width: 200px;">
+                            <label for="quantity" class="input-group-text">Количество:</label>
+                            <input type="number" class="form-control" id="quantity" 
+                                   name="quantity" value="1" min="1" max="{{ book.stock_quantity }}">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-cart-plus"></i> Добавить в корзину
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> Войдите, чтобы купить
+                    </a>
+                {% endif %}
+            {% else %}
+                <p class="text-danger">
+                    <i class="bi bi-x-circle"></i> Нет в наличии
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if book.description %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <h3>Описание</h3>
+            <p class="lead">{{ book.description }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row mt-5">
+        <div class="col-8 d-flex flex-column align-items-start">
+            <h3>Отзывы ({{ book.rating_count }})</h3>
+
+            {% if current_user.is_authenticated %}
+            <div class="card mb-4" style="min-width: 70vw;">
+                <div class="card-header">
+                    <h5>Оставить отзыв</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('catalog.add_review', book_id=book.id) }}">
+                        <div class="mb-3">
+                            <label for="rating" class="form-label">Оценка</label>
+                            <select class="form-select" id="rating" name="rating" required>
+                                <option value="">Выберите оценку</option>
+                                <option value="5">⭐⭐⭐⭐⭐ Отлично</option>
+                                <option value="4">⭐⭐⭐⭐ Хорошо</option>
+                                <option value="3">⭐⭐⭐ Нормально</option>
+                                <option value="2">⭐⭐ Плохо</option>
+                                <option value="1">⭐ Ужасно</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="comment" class="form-label">Комментарий</label>
+                            <textarea class="form-control" id="comment" name="comment" 
+                                      rows="3" placeholder="Поделитесь своим мнением о книге"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Отправить отзыв
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="card mb-3" style="min-width: 70vw;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="card-title">{{ review.user.full_name }}</h5>
+                            <small class="text-muted">
+                                {{ review.created_at.strftime('%d.%m.%Y') }}
+                            </small>
+                        </div>
+                        <div class="rating mb-2">
+                            {% for i in range(5) %}
+                                {% if i < review.rating %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% if review.comment %}
+                            <p class="card-text">{{ review.comment }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">Отзывов пока нет. Будьте первым!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

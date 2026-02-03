@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог - Интернет-магазин книг{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">
+        <i class="bi bi-book"></i> Каталог книг
+    </h1>
+
+    <div class="mb-4">
+        <h5>Жанры:</h5>
+        <div class="btn-group flex-wrap gap-3" role="group">
+            <a href="{{ url_for('catalog.index') }}" class="btn btn-outline-primary">Все</a>
+            {% for genre in genres %}
+            <a href="{{ url_for('catalog.genre', genre_id=genre.id) }}" 
+               class="btn btn-outline-primary">
+                {{ genre.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="row">
+        {% if books.items %}
+            {% for book in books.items %}
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="card h-100">
+                    <img src="{{ url_for('static', filename='images/' + book.cover_image) }}" 
+                         class="card-img-top book-cover" 
+                         alt="{{ book.title }}"onerror="this.src='{{ url_for('static', filename='images/default_book.jpg') }}'">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ book.title }}</h5>
+                        <p class="card-text text-muted">{{ book.author }}</p>
+                        
+                        <div class="mb-2">
+                            <span class="rating">
+                                {% for i in range(5) %}
+                                    {% if i < book.average_rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <small>({{ book.rating_count }})</small>
+                            </span>
+                        </div>
+                        
+                        <p class="h5 text-primary mb-2">{{ "%.2f"|format(book.price) }} ₽</p>
+                        
+                        {% if not book.in_stock %}
+                            <span class="badge bg-danger mb-2">Нет в наличии</span>
+                        {% endif %}
+                        
+                        <div class="mt-auto">
+                            <a href="{{ url_for('catalog.book_detail', book_id=book.id) }}" 
+                               class="btn btn-outline-primary w-100">
+                                Подробнее
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Книг не найдено
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if books.pages > 1 %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if books.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('catalog.index', page=books.prev_num) }}">
+                    Предыдущая
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in books.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    <li class="page-item {% if page_num == books.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('catalog.index', page=page_num) }}">
+                            {{ page_num }}
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if books.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('catalog.index', page=books.next_num) }}">
+                    Следующая
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
